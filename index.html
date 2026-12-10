@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>云产品选型器 · 说清你的情况，筛出该买的规格</title>
+<meta name="description" content="按角色、要解决的问题、规模、预算和合规要求筛选云产品，得到起步规格与选型理由。覆盖阿里云、腾讯云、七牛云 38 个常见产品。">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f766e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="云产品选型器 · 说清你的情况，筛出该买的规格">
+<meta property="og:description" content="不用一家一家翻产品页。选角色、选要解决的问题，直接给到起步规格和平台。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3E云%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#141a20;--muted:#5d6b78;--line:#e3e9ef;--bg:#f6f8fa;
+    --teal:#0f766e;--teal-d:#0b4f49;--teal-l:#e7f2f0;--amber:#b45309;--amber-l:#fdf3e6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-size:15px;line-height:1.72;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  a{color:inherit;text-decoration:none;}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px;}
+
+  header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.96);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .top-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;}
+  .logo{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#0f766e,#1c8d80);
+    color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:700;}
+  .top-note{margin-left:auto;font-size:12px;color:var(--muted);}
+
+  .hero{padding:42px 0 6px;}
+  .hero h1{font-size:31px;line-height:1.32;margin:0 0 12px;letter-spacing:-.02em;}
+  .hero h1 em{font-style:normal;color:var(--teal);}
+  .hero p{margin:0;color:var(--muted);font-size:15.5px;max-width:720px;}
+
+  /* ===== 检索器 ===== */
+  .finder{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0 10px;}
+  .searchbar{position:relative;}
+  .searchbar input{width:100%;padding:13px 15px 13px 42px;border:1.5px solid var(--line);border-radius:11px;
+    font-size:14.5px;font-family:inherit;background:#fbfcfd;color:var(--ink);outline:none;transition:.15s;}
+  .searchbar input:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.08);}
+  .searchbar input::placeholder{color:#9aa7b2;}
+  .searchbar .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:15px;color:#9aa7b2;}
+
+  .presets{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+  .preset{font-size:12.5px;padding:6px 12px;border-radius:8px;border:1px dashed #cbd6d5;background:#fbfdfd;
+    color:#3b5c58;cursor:pointer;font-family:inherit;transition:.15s;}
+  .preset:hover{border-color:var(--teal);color:var(--teal-d);background:var(--teal-l);}
+
+  .fgroup{margin-top:18px;padding-top:16px;border-top:1px dashed #e9eef2;}
+  .fgroup:first-of-type{border-top:none;}
+  .flabel{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.05em;margin-bottom:9px;
+    display:flex;align-items:center;gap:7px;}
+  .flabel .hint{font-weight:400;letter-spacing:0;color:#9aa7b2;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:#fff;
+    font-size:13px;color:#3b4a55;cursor:pointer;font-family:inherit;transition:.13s;white-space:nowrap;}
+  .chip:hover{border-color:#b9cfcb;}
+  .chip.on{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600;}
+  .chip.on.soft{background:var(--teal-l);border-color:#b9dbd6;color:var(--teal-d);font-weight:600;}
+
+  .fbar{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px dashed #e9eef2;
+    flex-wrap:wrap;}
+  .fcount{font-size:13.5px;color:#334155;}
+  .fcount b{color:var(--teal);font-size:17px;font-weight:700;}
+  .reset{margin-left:auto;font-size:12.5px;color:var(--muted);background:none;border:1px solid var(--line);
+    border-radius:8px;padding:7px 13px;cursor:pointer;font-family:inherit;}
+  .reset:hover{color:var(--teal-d);border-color:#b9cfcb;}
+
+  /* ===== 结果 ===== */
+  .results{display:flex;flex-direction:column;gap:10px;margin-bottom:8px;}
+  .rc{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px 18px;
+    display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;transition:.16s;}
+  .rc:hover{border-color:#c8dbd8;box-shadow:0 4px 16px rgba(15,118,110,.07);}
+  .rc-l{min-width:0;}
+  .rc-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .vtag{font-size:10.5px;padding:2px 7px;border-radius:5px;font-weight:600;flex:0 0 auto;}
+  .v-ali{background:#fff1e8;color:#b3500f;}
+  .v-tx{background:#eef3ff;color:#1e4fb8;}
+  .v-qn{background:#eafaf4;color:#0d7a55;}
+  .rc-n{font-size:15.5px;font-weight:700;}
+  .rc-c{font-size:12px;color:var(--muted);}
+  .rc-why{margin:6px 0 0;font-size:13.5px;color:#3b4a55;line-height:1.68;}
+  .rc-spec{margin:5px 0 0;font-size:12.5px;color:var(--muted);}
+  .rc-spec b{color:#54616e;font-weight:600;}
+  .rc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;}
+  .t{font-size:11px;padding:2px 8px;border-radius:999px;background:#f0f4f6;color:#55636f;}
+  .t.hl{background:var(--teal-l);color:#0b5c55;font-weight:600;}
+  .rc-r{flex:0 0 auto;}
+  .rc-btn{display:block;padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:600;
+    background:var(--teal);color:#fff;white-space:nowrap;text-align:center;transition:.15s;}
+  .rc-btn:hover{background:var(--teal-d);}
+  .rc-dom{font-size:10.5px;color:#9aa7b2;text-align:center;margin-top:5px;letter-spacing:.02em;}
+
+  .empty{background:#fff;border:1px dashed #cfd8de;border-radius:13px;padding:30px 22px;text-align:center;}
+  .empty .t1{font-size:15px;font-weight:600;margin-bottom:6px;}
+  .empty .t2{font-size:13.5px;color:var(--muted);margin-bottom:14px;}
+  .empty button{font-family:inherit;font-size:13px;padding:8px 16px;border-radius:9px;border:1px solid var(--teal);
+    background:var(--teal-l);color:var(--teal-d);cursor:pointer;font-weight:600;}
+
+  /* ===== 附带内容 ===== */
+  .sec-title{display:flex;align-items:baseline;gap:10px;margin:36px 0 14px;flex-wrap:wrap;}
+  .sec-title h3{margin:0;font-size:16.5px;}
+  .sec-title .cnt{font-size:12.5px;color:var(--muted);}
+  .tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow-x:auto;}
+  table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px;}
+  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f9fbfb;font-size:12.5px;color:var(--teal-d);font-weight:600;white-space:nowrap;}
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover{background:#fafcfc;}
+  td:first-child{font-weight:600;white-space:nowrap;}
+  td .small{color:var(--muted);font-size:12.5px;}
+  .check{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;}
+  .ck{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;gap:12px;}
+  .ck .num{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:var(--teal-l);color:var(--teal-d);
+    font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+  .ck .body .t{font-size:14px;font-weight:600;margin-bottom:3px;}
+  .ck .body .d{font-size:13px;color:var(--muted);line-height:1.68;}
+  .disclose{margin:34px 0 20px;padding:16px 18px;border:1px dashed #cfd8de;border-radius:12px;
+    font-size:12.5px;color:var(--muted);line-height:1.78;}
+  .disclose b{color:#334155;}
+  .foot{padding:20px 0 50px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;}
+
+  @media(max-width:700px){
+    .hero h1{font-size:24px;}
+    .hero{padding:26px 0 4px;}
+    .finder{padding:16px;}
+    .top-note{display:none;}
+    .rc{grid-template-columns:1fr;}
+    .rc-btn{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo">云</span><span data-brand>云选</span></div>
+    <div class="top-note">价格与权益以平台官方页为准</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <h1>说清你的情况<br><em>筛出该买的那几个产品</em></h1>
+    <p>不用在三个平台之间反复翻产品页。选你的角色、要解决的问题、规模和预算，下面直接给出起步规格、选型理由和官方入口。</p>
+  </section>
+
+  <section class="finder">
+    <div class="searchbar">
+      <span class="ico">⌕</span>
+      <input id="q" type="search" placeholder="也可以直接搜：图纸、短信、MES、转码、GPU、备案…" autocomplete="off">
+    </div>
+
+    <div class="presets" id="presets"></div>
+
+    <div class="fgroup">
+      <div class="flabel">我是什么角色<span class="hint">决定产品是否对你的业务开放</span></div>
+      <div class="chips" id="g-role"></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">我要解决什么问题<span class="hint">可多选，选多了结果会变宽</span></div>
+      <div class="chips" id="g-scene"></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">规模</div>
+      <div class="chips" id="g-scale"></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">预算档位<span class="hint">指每月支出量级，不是具体报价</span></div>
+      <div class="chips" id="g-budget"></div>
+    </div>
+
+    <div class="fgroup">
+      <div class="flabel">硬性要求<span class="hint">不满足的直接排除</span></div>
+      <div class="chips" id="g-cap"></div>
+    </div>
+
+    <div class="fbar">
+      <div class="fcount">筛出 <b id="cnt">0</b> 个产品 · 覆盖 <span id="vcnt">3</span> 家平台</div>
+      <button class="reset" id="reset">清空条件</button>
+    </div>
+  </section>
+
+  <div class="results" id="results"></div>
+
+  <div class="sec-title">
+    <h3>八类角色起步配置对照</h3>
+    <span class="cnt">懒得筛就看这张表</span>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>角色</th><th>起步配置</th><th>最该先想清楚的一件事</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="sec-title">
+    <h3>下单前的五项自检</h3>
+    <span class="cnt">这五件事搞错，后面改起来最贵</span>
+  </div>
+  <div class="check">
+    <div class="ck"><div class="num">1</div><div class="body">
+      <div class="t">先问清计费方式</div>
+      <div class="d">按流量还是按峰值带宽，包年还是按量，超量怎么算。同一份用量两种算法能差出数倍。</div>
+    </div></div>
+    <div class="ck"><div class="num">2</div><div class="body">
+      <div class="t">备案排期要早于开发排期</div>
+      <div class="d">国内主体用域名通常要 7–20 个工作日。代码写完才想起备案，上线日期一定往后拖。</div>
+    </div></div>
+    <div class="ck"><div class="num">3</div><div class="body">
+      <div class="t">数据放哪、多久快照、谁有权删</div>
+      <div class="d">这三个问题要在出事故之前回答。误删和勒索是最常见的两类损失。</div>
+    </div></div>
+    <div class="ck"><div class="num">4</div><div class="body">
+      <div class="t">要开专票就先做企业实名</div>
+      <div class="d">个人账号后期转企业主体涉及账号迁移与资产过户，比一开始注册企业号麻烦得多。</div>
+    </div></div>
+    <div class="ck"><div class="num">5</div><div class="body">
+      <div class="t">客户验厂有没有硬性要求</div>
+      <div class="d">等保级别、日志留存时长、数据本地化，往往写在合同附件里。先问甲方，再定方案。</div>
+    </div></div>
+  </div>
+
+  <div class="disclose">
+    <b>关于链接：</b>产品入口为平台官方活动页，其中部分为推广链接。通过推广链接购买<b>不影响你的价格，也不改变平台提供的官方权益与售后</b>。<br>
+    <b>关于价格：</b>本页只给预算档位与起步规格，不给具体报价。所有价格、库存与活动规则以平台官方页面为准。<br>
+    <b>关于选型建议：</b>基于公开资料与常见实践整理，供参考，不构成采购承诺或性能担保，请结合自身业务量评估。<br>
+    <b>关于信息：</b>本页不收集账号、证件与支付信息，也不需要你在任何非官方页面登录。
+  </div>
+
+  <div class="foot">
+    <span>© 2026 <span data-brand>云选</span> · 更新于 2026-12-10</span>
+    <span><span data-org>主体信息待填写</span> · <span data-icp>备案号待填写</span></span>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+/* ===== 上线前改这里 ===== */
+var CONFIG = {
+  brand:'云选',
+  org:'主体信息待填写',
+  icp:'',
+
+  /* 推广身份：改这两行就能换成你自己的号 */
+  aliUserCode:'udro8c1n',                                                    // 阿里云 userCode
+  txCpsKey:'acc47993a04a6251ac38efb2ab9be4b1',                               // 腾讯云 cps_key
+
+  /* 七牛：'deep' = 直达产品页（无归属，赚不到佣）
+           'cps'  = 走推广短链（有归属，但落在活动页）
+     建议：去七牛推广后台为每个产品生成单品短链后填进 QNLINK，再切到 'cps' */
+  qiniuMode:'deep',
+  qiniuShort:'https://s.qiniu.com/Fvuimy',
+
+  /* 想给某个产品单独指定推广短链，写在这里：id -> url */
+  QNLINK:{}
+};
+
+/* ===== 链接拼装：直达官方产品页 + 追踪参数 ===== */
+function linkOf(p){
+  if(p.lp) return p.lp;                                   // 已生成的官方推广落地页
+  if(p.v==='qn'){
+    if(CONFIG.qiniuMode==='cps'){ return CONFIG.QNLINK[p.id] || CONFIG.qiniuShort; }
+    return p.u;
+  }
+  var sep = p.u.indexOf('?')>-1 ? '&' : '?';
+  if(p.v==='ali'){ return p.u + sep + 'userCode=' + CONFIG.aliUserCode; }
+  if(p.v==='tx'){  return p.u + sep + 'cps_key=' + CONFIG.txCpsKey; }
+  return p.u;
+}
+
+(function(){
+  var S = { q:'', role:'', scenes:[], scale:'', budget:0, caps:[] };
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  function applyConfig(){
+    var a=document.querySelectorAll('[data-brand]');
+    for(var i=0;i<a.length;i++){ a[i].textContent = CONFIG.brand; }
+    var o=document.querySelectorAll('[data-org]');
+    for(var j=0;j<o.length;j++){ o[j].textContent = CONFIG.org; }
+    var c=document.querySelectorAll('[data-icp]');
+    for(var k=0;k<c.length;k++){ c[k].textContent = CONFIG.icp || ''; }
+  }
+
+  /* ---- 筛选逻辑 ---- */
+  function haystack(p){
+    var parts=[p.n, p.c, VENDORS[p.v].name, p.why, p.spec];
+    for(var i=0;i<p.s.length;i++){ parts.push(sceneName(p.s[i])); }
+    return parts.join(' ').toLowerCase();
+  }
+  function sceneName(k){ for(var i=0;i<SCENES.length;i++){ if(SCENES[i].k===k) return SCENES[i].n; } return k; }
+  function roleName(k){ for(var i=0;i<ROLES.length;i++){ if(ROLES[i].k===k) return ROLES[i].n; } return ''; }
+  function capName(k){ for(var i=0;i<CAPS.length;i++){ if(CAPS[i].k===k) return CAPS[i].n; } return ''; }
+
+  function overlap(a,b){ var n=0; for(var i=0;i<a.length;i++){ if(b.indexOf(a[i])>-1) n++; } return n; }
+
+  function filter(){
+    var out=[];
+    for(var i=0;i<PRODUCTS.length;i++){
+      var p=PRODUCTS[i];
+
+      if(S.role && !(p.r.indexOf('*')>-1 || p.r.indexOf(S.role)>-1)) continue;
+      if(S.scenes.length && overlap(S.scenes, p.s)===0) continue;
+      if(S.scale && p.z.indexOf(S.scale)<0) continue;
+      if(S.budget && p.b>S.budget) continue;
+      if(S.caps.length && overlap(S.caps, p.f)!==S.caps.length) continue;
+      if(S.q && haystack(p).indexOf(S.q.toLowerCase())<0) continue;
+
+      var score = overlap(S.scenes, p.s)*3;
+      if(S.role && p.r.indexOf(S.role)>-1) score += 2;
+      if(S.budget && p.b===S.budget) score += 1;
+      out.push({p:p, s:score});
+    }
+    out.sort(function(a,b){
+      if(b.s!==a.s) return b.s-a.s;
+      if(a.p.b!==b.p.b) return a.p.b-b.p.b;
+      return a.p.n.localeCompare(b.p.n,'zh');
+    });
+    return out;
+  }
+
+  /* ---- 渲染 ---- */
+  function chip(cls, label, k, on){
+    return '<button class="chip '+(cls||'')+(on?' on':'')+'" data-k="'+esc(k)+'">'+esc(label)+'</button>';
+  }
+
+  function renderFilters(){
+    var h='',i;
+    h += chip('','不限','__none',''===S.role);
+    for(i=0;i<ROLES.length;i++){ h += chip('', ROLES[i].n, ROLES[i].k, S.role===ROLES[i].k); }
+    $('g-role').innerHTML=h;
+
+    h='';
+    for(i=0;i<SCENES.length;i++){ h += chip('', SCENES[i].n, SCENES[i].k, S.scenes.indexOf(SCENES[i].k)>-1); }
+    $('g-scene').innerHTML=h;
+
+    h = chip('','不限','__none',''===S.scale);
+    for(i=0;i<SCALES.length;i++){ h += chip('', SCALES[i].n, SCALES[i].k, S.scale===SCALES[i].k); }
+    $('g-scale').innerHTML=h;
+
+    h = chip('','不限','__none',0===S.budget);
+    for(i=0;i<BUDGETS.length;i++){ h += chip('', BUDGETS[i].n+'（'+BUDGETS[i].d+'）', BUDGETS[i].k, S.budget===BUDGETS[i].k); }
+    $('g-budget').innerHTML=h;
+
+    h='';
+    for(i=0;i<CAPS.length;i++){ h += chip('', CAPS[i].n, CAPS[i].k, S.caps.indexOf(CAPS[i].k)>-1); }
+    $('g-cap').innerHTML=h;
+  }
+
+  function renderPresets(){
+    var h='';
+    for(var i=0;i<PRESETS.length;i++){ h += '<button class="preset" data-p="'+i+'">'+esc(PRESETS[i].n)+'</button>'; }
+    $('presets').innerHTML=h;
+  }
+
+  function renderResults(){
+    var list=filter(), h='', vendors={};
+
+    $('cnt').textContent=list.length;
+
+    if(!list.length){
+      $('vcnt').textContent='0';
+      $('results').innerHTML =
+        '<div class="empty"><div class="t1">没有完全符合的产品</div>'+
+        '<div class="t2">多半是"硬性要求"卡太死，或者几个问题同时选了（产品要同时满足会更难命中）。</div>'+
+        '<button id="relax">放宽：只保留角色和问题</button></div>';
+      var rb=$('relax');
+      if(rb){ rb.addEventListener('click',function(){ S.scale=''; S.budget=0; S.caps=[]; renderFilters(); renderResults(); }); }
+      return;
+    }
+
+    for(var i=0;i<list.length;i++){
+      var it=list[i], p=it.p;
+      vendors[p.v]=1;
+
+      var tags='', j;
+      for(j=0;j<S.scenes.length;j++){
+        if(p.s.indexOf(S.scenes[j])>-1){ tags += '<span class="t hl">'+esc(sceneName(S.scenes[j]))+'</span>'; }
+      }
+      for(j=0;j<p.s.length && tags.split('hl').length<=3;j++){
+        if(S.scenes.indexOf(p.s[j])<0){ tags += '<span class="t">'+esc(sceneName(p.s[j]))+'</span>'; }
+      }
+      for(j=0;j<S.caps.length;j++){ tags += '<span class="t hl">'+esc(capName(S.caps[j]))+'</span>'; }
+
+      var link = linkOf(p);
+      var dom = link.replace(/^https?:\/\//,'').split('/')[0];
+
+      h += '<article class="rc">'+
+        '<div class="rc-l">'+
+          '<div class="rc-top">'+
+            '<span class="vtag v-'+p.v+'">'+esc(VENDORS[p.v].name)+'</span>'+
+            '<span class="rc-n">'+esc(p.n)+'</span>'+
+            '<span class="rc-c">'+esc(p.c)+'</span>'+
+          '</div>'+
+          '<p class="rc-why">'+esc(p.why)+'</p>'+
+          '<p class="rc-spec"><b>起步规格：</b>'+esc(p.spec)+'</p>'+
+          '<div class="rc-tags">'+tags+'</div>'+
+        '</div>'+
+        '<div class="rc-r">'+
+          '<a class="rc-btn" data-pid="'+esc(p.id)+'" href="'+esc(link)+'" target="_blank" rel="sponsored nofollow noopener">去官网看这条产品</a>'+
+          '<div class="rc-dom">'+esc(dom)+'</div>'+
+        '</div>'+
+      '</article>';
+    }
+
+    $('vcnt').textContent=Object.keys(vendors).length;
+    $('results').innerHTML=h;
+  }
+
+  function renderAll(){ renderFilters(); renderResults(); }
+
+  /* ---- 交互 ---- */
+  $('g-role').addEventListener('click',function(e){
+    var k=e.target.getAttribute && e.target.getAttribute('data-k');
+    if(k===null||k===undefined) return;
+    S.role = (k==='__none') ? '' : k;
+    renderFilters(); renderResults();
+  });
+
+  $('g-scale').addEventListener('click',function(e){
+    var k=e.target.getAttribute && e.target.getAttribute('data-k');
+    if(k===null||k===undefined) return;
+    S.scale = (k==='__none') ? '' : k;
+    renderFilters(); renderResults();
+  });
+
+  $('g-budget').addEventListener('click',function(e){
+    var k=e.target.getAttribute && e.target.getAttribute('data-k');
+    if(k===null||k===undefined) return;
+    S.budget = (k==='__none') ? 0 : parseInt(k,10);
+    renderFilters(); renderResults();
+  });
+
+  $('g-scene').addEventListener('click',function(e){
+    var k=e.target.getAttribute && e.target.getAttribute('data-k');
+    if(!k) return;
+    var at=S.scenes.indexOf(k);
+    if(at>-1){ S.scenes.splice(at,1); } else { S.scenes.push(k); }
+    renderFilters(); renderResults();
+  });
+
+  $('g-cap').addEventListener('click',function(e){
+    var k=e.target.getAttribute && e.target.getAttribute('data-k');
+    if(!k) return;
+    var at=S.caps.indexOf(k);
+    if(at>-1){ S.caps.splice(at,1); } else { S.caps.push(k); }
+    renderFilters(); renderResults();
+  });
+
+  $('presets').addEventListener('click',function(e){
+    var i=e.target.getAttribute && e.target.getAttribute('data-p');
+    if(i===null||i===undefined) return;
+    var ps=PRESETS[parseInt(i,10)];
+    S.q=''; $('q').value='';
+    S.role=ps.role||''; S.scenes=(ps.scenes||[]).slice();
+    S.scale=ps.scale||''; S.budget=ps.budget||0; S.caps=[];
+    renderFilters(); renderResults();
+    var y=$('results').getBoundingClientRect().top+window.pageYOffset-80;
+    window.scrollTo({top:y,behavior:'smooth'});
+  });
+
+  $('reset').addEventListener('click',function(){
+    S={q:'',role:'',scenes:[],scale:'',budget:0,caps:[]};
+    $('q').value='';
+    renderFilters(); renderResults();
+  });
+
+  var ti=null;
+  $('q').addEventListener('input',function(e){
+    clearTimeout(ti);
+    var val=e.target.value;
+    ti=setTimeout(function(){ S.q=val.trim(); renderResults(); },140);
+  });
+
+  document.addEventListener('click',function(e){
+    var el=e.target;
+    while(el && el!==document.body){
+      if(el.getAttribute && el.getAttribute('data-pid')){
+        window.dataLayer=window.dataLayer||[];
+        window.dataLayer.push({event:'affiliate_click',product:el.getAttribute('data-pid'),
+          role:S.role,scenes:S.scenes.join('|')});
+        return;
+      }
+      el=el.parentNode;
+    }
+  },true);
+
+  /* 八类角色对照表 */
+  (function(){
+    var rows=[
+      ['个人 / 独立开发者','2 核 4G / 40G SSD','带宽怎么计费'],
+      ['小程序 / 公众号开发者','云开发基础版 + 域名 + DV 证书','备案要 7–20 个工作日'],
+      ['建站外包 / 官网服务商','2 核 4G / 站 + CDN 流量包','客户站点必须隔离 + 快照'],
+      ['跨境电商 / 外贸独立站','海外节点 + 对象存储 + CDN','图片不压缩，换服务器没用'],
+      ['AI 应用 / 大模型团队','按 token 推理 API（先不买 GPU）','做一次换模型的小流量对比'],
+      ['PCB / 硬件制造企业','8 核 16G 起（32G 更稳）+ 独立数据库','并发人数与日均订单量'],
+      ['音视频 / 内容平台','转码按分钟 + CDN 流量包','计费方式可能差数倍'],
+      ['传统企业 IT','备份 + 归档存储，先于迁移','回滚方案与停业务窗口']
+    ];
+    var h='';
+    for(var i=0;i<rows.length;i++){
+      h+='<tr><td>'+esc(rows[i][0])+'</td><td>'+esc(rows[i][1])+'</td><td><span class="small">'+esc(rows[i][2])+'</span></td></tr>';
+    }
+    $('tbody').innerHTML=h;
+  })();
+
+  applyConfig(); renderPresets(); renderAll();
+})();
+</script>
+</body>
+</html>
