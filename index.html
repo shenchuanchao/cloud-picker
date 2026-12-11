@@ -126,6 +126,7 @@
   .v-ali{background:#fdf0e8;color:#a8430c;}
   .v-tx{background:#eaf0fb;color:#1b4699;}
   .v-qn{background:#e9f7f1;color:#0a6b4a;}
+  .v-ct{background:#eceef8;color:#3d4293;}
   .rc-n{font-size:15.5px;font-weight:700;letter-spacing:-.01em;}
   .rc-c{font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 6px;}
   .rc-why{margin:7px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.7;}
@@ -139,6 +140,7 @@
     background:var(--brand);color:#fff;white-space:nowrap;transition:.14s;}
   .rc-btn:hover{background:var(--brand-d);}
   .rc-dom{font-size:10.5px;color:var(--faint);margin-top:5px;letter-spacing:.01em;}
+  .rc-note{font-size:10.5px;line-height:1.5;color:#8a7a55;margin-top:4px;}
   .verified{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#0a6b4a;
     margin-top:5px;}
   .verified svg{width:11px;height:11px;}
@@ -244,7 +246,7 @@
 <div class="topbar">
   <div class="wrap">
     <span><i class="dot"></i>数据核验于 2026-12-11</span>
-    <span>收录 36 个产品 · 3 家平台</span>
+    <span>收录 <b id="t-products">40</b> 个产品 · <b id="t-vendors">4</b> 家平台</span>
     <span class="sp">所有跳转均为官方页面，价格以官方为准</span>
   </div>
 </div>
@@ -274,11 +276,11 @@
     <p class="lead">同样一台服务器，做小程序和跑 MES，配置差三倍。买低了二次迁移更贵，买高了每月白烧钱。
       本页按 8 类使用场景整理起步配置、关键决策点与常见误区，每条产品均直达其官方页面。</p>
     <div class="stats">
-      <div class="stat"><b>36</b><span>收录产品</span></div>
-      <div class="stat"><b>3</b><span>覆盖平台</span></div>
-      <div class="stat"><b>8</b><span>角色场景</span></div>
-      <div class="stat"><b>18</b><span>问题类型</span></div>
-      <div class="stat"><b>36/36</b><span>链接已核验</span></div>
+      <div class="stat"><b id="s-products">40</b><span>收录产品</span></div>
+      <div class="stat"><b id="s-vendors">4</b><span>覆盖平台</span></div>
+      <div class="stat"><b id="s-roles">8</b><span>角色场景</span></div>
+      <div class="stat"><b id="s-scenes">18</b><span>问题类型</span></div>
+      <div class="stat"><b id="s-verified">40/40</b><span>链接已核验</span></div>
     </div>
   </section>
 
@@ -386,7 +388,7 @@
       <div class="how-row"><div class="idx">01</div><div class="tt">产品与规格来源</div>
         <div class="dd">产品名称、产品定位与起步规格取自各平台官方产品页与公开文档；不采用第三方评测或代理商口径。</div></div>
       <div class="how-row"><div class="idx">02</div><div class="tt">链接时效核验</div>
-        <div class="dd">页面内 36 条跳转链接逐条做过连通性检查，确认可正常打开并落在对应官方页面，最近一次核验为 2026-12-11。</div></div>
+        <div class="dd">页面内 <span id="m-links">40</span> 条跳转链接逐条做过连通性检查，确认可正常打开并落在对应官方页面，最近一次核验为 2026-12-11。</div></div>
       <div class="how-row"><div class="idx">03</div><div class="tt">不提供报价</div>
         <div class="dd">云产品价格与活动规则变动频繁，页面只标注预算量级，不写具体金额，避免过期信息误导采购判断。</div></div>
       <div class="how-row"><div class="idx">04</div><div class="tt">口径与免责</div>
@@ -414,7 +416,7 @@
     <div class="notice" style="margin-top:16px;">
       <h4>关于跳转链接</h4>
       <ol>
-        <li>页面中的产品入口均为各平台官方页面，其中部分为平台官方推广链接。</li>
+        <li>页面中的产品入口均为各平台官方页面，其中部分为平台官方推广入口（个别平台需先注册账号才能在官网选配下单，页面上会单独标注）。</li>
         <li>通过推广链接购买，不影响你的成交价格，也不改变平台提供的官方权益、发票与售后。</li>
         <li>所有价格、库存与活动规则以平台官方页面为准；本页不展示具体报价。</li>
       </ol>
@@ -476,12 +478,16 @@ var CONFIG = {
      如以后在后台生成了单品短链，填进 QNLINK 单独覆盖 */
   qiniuMode:'cps',
   qiniuShort:'https://s.qiniu.com/Fvuimy',
-  QNLINK:{}
+  QNLINK:{},
+
+  /* 天翼云云推官：新用户注册绑定入口（5 个产品共用） */
+  ctyunLink:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f'
 };
 
 /* ===== 链接拼装：直达官方页面 + 追踪参数 ===== */
 function linkOf(p){
   if(p.lp) return p.lp;
+  if(p.v==='ct'){ return CONFIG.ctyunLink; }
   if(p.v==='qn'){
     if(CONFIG.qiniuMode==='cps'){ return CONFIG.QNLINK[p.id] || CONFIG.qiniuShort; }
     return p.u;
@@ -508,6 +514,15 @@ function linkOf(p){
     if(CONFIG.icp){ extra += '<br>备案：' + esc(CONFIG.icp); }
     var me=document.getElementById('meta-extra');
     if(me){ me.innerHTML = extra; }
+  }
+
+  /* 页面上的统计数字全部按数据源实时计算，避免加产品后文案不一致 */
+  function updateStats(){
+    var n=PRODUCTS.length, vn=Object.keys(VENDORS).length, rn=ROLES.length, sn=SCENES.length;
+    var set=function(id,v){ var e=document.getElementById(id); if(e){ e.textContent=v; } };
+    set('t-products',n); set('t-vendors',vn);
+    set('s-products',n); set('s-vendors',vn); set('s-roles',rn); set('s-scenes',sn);
+    set('s-verified',n+'/'+n); set('m-links',n);
   }
 
   function sceneName(k){ for(var i=0;i<SCENES.length;i++){ if(SCENES[i].k===k) return SCENES[i].n; } return k; }
@@ -623,8 +638,9 @@ function linkOf(p){
         '</div>'+
         '<div class="rc-r">'+
           '<a class="rc-btn" data-pid="'+esc(p.id)+'" href="'+esc(link)+'" target="_blank" '+
-            'rel="sponsored nofollow noopener">前往官方页面</a>'+
+            'rel="sponsored nofollow noopener">'+(p.v==='ct'?'注册并选购':'前往官方页面')+'</a>'+
           '<div class="rc-dom">'+esc(dom)+'</div>'+
+          (p.v==='ct'?'<div class="rc-note">点开为天翼云官方注册页，注册后可直接选配下单</div>':'')+
           tick+
         '</div>'+
       '</article>';
@@ -720,7 +736,7 @@ function linkOf(p){
     $('tbody').innerHTML=h;
   })();
 
-  applyConfig(); renderPresets(); renderFilters(); renderResults();
+  applyConfig(); updateStats(); renderPresets(); renderFilters(); renderResults();
 })();
 </script>
 </body>

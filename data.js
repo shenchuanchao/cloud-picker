@@ -24,7 +24,8 @@
 var VENDORS = {
   ali: { name: '阿里云', link: 'https://www.aliyun.com/minisite/goods?userCode=udro8c1n' },
   tx:  { name: '腾讯云', link: 'https://cloud.tencent.com/act/cps/redirect?redirect=2446&cps_key=acc47993a04a6251ac38efb2ab9be4b1&from=console' },
-  qn:  { name: '七牛云', link: 'https://s.qiniu.com/Fvuimy' }
+  qn:  { name: '七牛云', link: 'https://s.qiniu.com/Fvuimy' },
+  ct:  { name: '天翼云', link: 'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f' }
 };
 
 var ROLES = [
@@ -309,5 +310,36 @@ var PRODUCTS = [
  u:'https://www.qiniu.com/products/las',
  s:['serverless','backend'], r:['dev','ai','mini'], z:['s','m'], b:1, f:['ba','inv','pay'],
  spec:'按资源用量计费',
- why:'数据库、缓存、对象存储打包成一套，免运维，适合快速验证想法'}
+ why:'数据库、缓存、对象存储打包成一套，免运维，适合快速验证想法'},
+
+/* ---------------- 天翼云（云推官，新用户注册计入推广关系） ---------------- */
+{id:'ct-ecs', n:'弹性云主机 ECS', v:'ct', c:'计算',
+ u:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f',
+ s:['backend','db'], r:['ent','pcb','dev'], z:['m','l'], b:2, f:['ba','inv','sec','pay'],
+ spec:'4 核 8G 起，可选国产化 / 信创规格',
+ why:'归属电信体系，走信创与国产化采购流程时阻力更小'},
+
+{id:'ct-oos', n:'对象存储 OOS', v:'ct', c:'存储',
+ u:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f',
+ s:['storage','media'], r:['*'], z:['s','m','l'], b:1, f:['ba','inv','pay'],
+ spec:'标准存储包年包月或按量',
+ why:'图纸与归档数据体量大、增长慢，包周期存储包比按量更容易控预算'},
+
+{id:'ct-rds', n:'云数据库 RDS', v:'ct', c:'数据库',
+ u:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f',
+ s:['db','backup'], r:['ent','pcb'], z:['m','l'], b:2, f:['ba','inv','sec'],
+ spec:'2 核 4G 高可用起',
+ why:'要求数据属地化、要过等保测评的项目，属地云通常比互联网云更好交代'},
+
+{id:'ct-gpu', n:'智算 / GPU 云主机', v:'ct', c:'AI',
+ u:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f',
+ s:['gpu','ai'], r:['ai','ent'], z:['m','l'], b:3, f:['ba','inv','sec'],
+ spec:'按卡时购买',
+ why:'私有化部署与算力属地是两个硬门槛，这类项目更看重供应商资质'},
+
+{id:'ct-sms', n:'短信服务', v:'ct', c:'通信',
+ u:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f',
+ s:['sms'], r:['ent','pcb','site'], z:['s','m','l'], b:1, f:['ba','inv','pay'],
+ spec:'按条计费，需报备签名模板',
+ why:'政企项目的短信通道常要求运营商直连，电信体系内更省沟通成本'}
 ];
