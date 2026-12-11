@@ -152,6 +152,31 @@
     border:1px solid var(--brand);background:var(--brand-l);color:var(--brand-d);cursor:pointer;font-weight:600;}
 
   /* ---------- 通用区块 ---------- */
+  /* ---------- 平台直达 ---------- */
+  .plats{margin-top:26px;}
+  .plats-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+  .plats-head h2{margin:0;font-size:14px;font-weight:700;letter-spacing:.02em;}
+  .plats-head .hint{font-size:12px;color:var(--muted);}
+  .platgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+  .plat{display:flex;align-items:center;gap:12px;padding:13px 14px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--r);transition:border-color .18s,box-shadow .18s,transform .18s;}
+  .plat:hover{border-color:var(--brand);box-shadow:0 3px 12px rgba(22,78,99,.09);transform:translateY(-1px);}
+  .plat-ico{width:34px;height:34px;flex:0 0 34px;border-radius:8px;display:flex;align-items:center;
+    justify-content:center;color:#fff;font-size:11.5px;font-weight:700;letter-spacing:.06em;
+    text-indent:.06em;overflow:hidden;}
+  .plat-ico img{width:24px;height:24px;object-fit:contain;display:block;}
+  .plat-txt{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.35;}
+  .plat-nm{font-size:13.5px;font-weight:600;letter-spacing:.01em;}
+  .plat-en{font-size:10.5px;color:var(--faint);letter-spacing:.04em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .plat-go{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap;}
+  .plat:hover .plat-go{color:var(--brand);}
+  @media (max-width:900px){
+    .platgrid{grid-template-columns:repeat(2,1fr);}
+    .plat-go{display:none;}
+  }
+
+  /* ---------- 分节标题 ---------- */
   .sec{margin-top:54px;}
   .sec-h{display:flex;align-items:flex-end;gap:14px;margin-bottom:18px;flex-wrap:wrap;
     padding-bottom:12px;border-bottom:2px solid var(--ink);}
@@ -260,6 +285,7 @@
       <small>云产品选型索引</small>
     </div>
     <nav class="navlinks">
+      <a href="#platforms">平台入口</a>
       <a href="#finder">选型检索</a>
       <a href="#matrix">配置对照</a>
       <a href="#check">采购自检</a>
@@ -282,6 +308,14 @@
       <div class="stat"><b id="s-scenes">18</b><span>问题类型</span></div>
       <div class="stat"><b id="s-verified">40/40</b><span>链接已核验</span></div>
     </div>
+  </section>
+
+  <section class="plats" id="platforms" aria-label="平台官方入口">
+    <div class="plats-head">
+      <h2>四家平台官方入口</h2>
+      <span class="hint">已想好选哪家？直接进官方站；还没定，就往下按条件筛。</span>
+    </div>
+    <div class="platgrid" id="platgrid"></div>
   </section>
 
   <section class="finder" id="finder">
@@ -481,7 +515,11 @@ var CONFIG = {
   QNLINK:{},
 
   /* 天翼云云推官：新用户注册绑定入口（5 个产品共用） */
-  ctyunLink:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f'
+  ctyunLink:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f',
+
+  /* 平台官方 logo：把图片（建议 64px 以上 PNG/SVG）下载到 assets/ 后在此填相对路径，
+     留空则用品牌色字标。例：logos:{ ali:'assets/ali.png' } */
+  logos:{}
 };
 
 /* ===== 链接拼装：直达官方页面 + 追踪参数 ===== */
@@ -496,6 +534,22 @@ function linkOf(p){
   if(p.v==='ali'){ return p.u + sep + 'userCode=' + CONFIG.aliUserCode; }
   if(p.v==='tx'){  return p.u + sep + 'cps_key=' + CONFIG.txCpsKey; }
   return p.u;
+}
+
+/* ===== 平台直达入口：每个平台一个入口链接 ===== */
+var PLAT_INFO = {
+  ali:{ t:'阿里', en:'Alibaba Cloud',  c:'#ff6a00' },
+  tx: { t:'腾讯', en:'Tencent Cloud',  c:'#0052d9' },
+  qn: { t:'七牛', en:'Qiniu Cloud',    c:'#12a5d8' },
+  ct: { t:'天翼', en:'CTyun · 中国电信', c:'#0f5fd7' }
+};
+
+function platEntry(v){
+  if(v==='ali'){ return 'https://www.aliyun.com/minisite/goods?userCode=' + CONFIG.aliUserCode; }
+  if(v==='tx'){  return 'https://cloud.tencent.com/act/cps/redirect?redirect=2446&cps_key=' + CONFIG.txCpsKey + '&from=console'; }
+  if(v==='qn'){  return CONFIG.qiniuShort; }
+  if(v==='ct'){  return CONFIG.ctyunLink; }
+  return (VENDORS[v] && VENDORS[v].link) || '#';
 }
 
 (function(){
@@ -514,6 +568,27 @@ function linkOf(p){
     if(CONFIG.icp){ extra += '<br>备案：' + esc(CONFIG.icp); }
     var me=document.getElementById('meta-extra');
     if(me){ me.innerHTML = extra; }
+  }
+
+  /* 平台直达卡片 */
+  function renderPlats(){
+    var order=['ali','tx','qn','ct'], h='';
+    for(var i=0;i<order.length;i++){
+      var v=order[i], m=PLAT_INFO[v];
+      if(!m || !VENDORS[v]){ continue; }
+      var logo = CONFIG.logos && CONFIG.logos[v];
+      var mark = logo ? '<img src="'+esc(logo)+'" alt="'+esc(VENDORS[v].name)+'">' : esc(m.t);
+      h += '<a class="plat" data-plat="'+esc(v)+'" href="'+esc(platEntry(v))+'" target="_blank" '+
+             'rel="sponsored nofollow noopener">'+
+             '<span class="plat-ico" style="background:'+m.c+'">'+mark+'</span>'+
+             '<span class="plat-txt">'+
+               '<span class="plat-nm">'+esc(VENDORS[v].name)+'</span>'+
+               '<span class="plat-en">'+esc(m.en)+'</span>'+
+             '</span>'+
+             '<span class="plat-go">官方入口 ›</span>'+
+           '</a>';
+    }
+    var box=$('platgrid'); if(box){ box.innerHTML=h; }
   }
 
   /* 页面上的统计数字全部按数据源实时计算，避免加产品后文案不一致 */
@@ -736,7 +811,7 @@ function linkOf(p){
     $('tbody').innerHTML=h;
   })();
 
-  applyConfig(); updateStats(); renderPresets(); renderFilters(); renderResults();
+  applyConfig(); updateStats(); renderPlats(); renderPresets(); renderFilters(); renderResults();
 })();
 </script>
 </body>
