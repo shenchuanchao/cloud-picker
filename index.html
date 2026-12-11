@@ -447,9 +447,7 @@
         <h5>信息</h5>
         <div>
           最近更新：2026-12-11<br>
-          收录产品：36 个 / 3 家平台<br>
-          主体：<span data-org>待补充</span><br>
-          备案：<span data-icp>待补充</span>
+          收录产品：36 个 / 3 家平台<span id="meta-extra"></span>
         </div>
       </div>
     </div>
@@ -465,8 +463,9 @@
 /* ===== 上线前改这里 ===== */
 var CONFIG = {
   brand:'云选',
-  org:'主体信息待填写',
-  icp:'',
+  org:'',          // 主体：个人姓名或公司名。留空则页脚不显示该行
+  contact:'',      // 联系方式：微信 / 邮箱。留空则不显示
+  icp:'',          // 备案号。仅国内服务器或国内 CDN 部署时需要
 
   /* 推广身份：改这两行就能换成你自己的号 */
   aliUserCode:'udro8c1n',
@@ -501,10 +500,14 @@ function linkOf(p){
   function applyConfig(){
     var a=document.querySelectorAll('[data-brand]');
     for(var i=0;i<a.length;i++){ a[i].textContent = CONFIG.brand; }
-    var o=document.querySelectorAll('[data-org]');
-    for(var j=0;j<o.length;j++){ o[j].textContent = CONFIG.org; }
-    var c=document.querySelectorAll('[data-icp]');
-    for(var k=0;k<c.length;k++){ c[k].textContent = CONFIG.icp || ''; }
+
+    /* 页脚附加信息：填了才显示，避免出现"待填写"占位 */
+    var extra='';
+    if(CONFIG.org){ extra += '<br>主体：' + esc(CONFIG.org); }
+    if(CONFIG.contact){ extra += '<br>联系：' + esc(CONFIG.contact); }
+    if(CONFIG.icp){ extra += '<br>备案：' + esc(CONFIG.icp); }
+    var me=document.getElementById('meta-extra');
+    if(me){ me.innerHTML = extra; }
   }
 
   function sceneName(k){ for(var i=0;i<SCENES.length;i++){ if(SCENES[i].k===k) return SCENES[i].n; } return k; }
