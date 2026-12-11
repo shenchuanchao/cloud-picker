@@ -144,6 +144,9 @@
   .rc-btn:hover{background:var(--brand-d);}
   .rc-dom{font-size:10.5px;color:var(--faint);margin-top:5px;letter-spacing:.01em;}
   .rc-note{font-size:10.5px;line-height:1.5;color:#8a7a55;margin-top:4px;}
+  .rc-sub{display:block;margin-top:6px;font-size:11.5px;color:var(--brand);line-height:1.5;
+    text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--brand-b);}
+  .rc-sub:hover{text-decoration-color:var(--brand);}
   .verified{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:#0a6b4a;
     margin-top:5px;}
   .verified svg{width:11px;height:11px;}
@@ -922,8 +925,9 @@ function platEntry(v){
         '<div class="rc-r">'+
           '<a class="rc-btn" data-pid="'+esc(p.id)+'" href="'+esc(link)+'" target="_blank" '+
             'rel="sponsored nofollow noopener">'+(p.v==='ct'?'注册并选购':'前往官方页面')+'</a>'+
+          (p.dp?'<a class="rc-sub" href="'+esc(p.dp)+'" target="_blank" rel="noopener">查看产品页 ›</a>':'')+
           '<div class="rc-dom">'+esc(dom)+'</div>'+
-          (p.v==='ct'?'<div class="rc-note">点开为天翼云官方注册页，注册后可直接选配下单</div>':'')+
+          (p.v==='ct'?'<div class="rc-note">主按钮为天翼云官方注册页，注册后可直接选配下单</div>':'')+
           tick+
         '</div>'+
       '</article>';
