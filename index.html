@@ -166,7 +166,7 @@
     text-indent:.06em;overflow:hidden;}
   .plat-ico img{width:24px;height:24px;object-fit:contain;display:block;}
   .plat-logo{display:flex;align-items:center;flex:0 0 auto;max-width:150px;}
-  .plat-logo img{height:25px;width:auto;max-width:150px;object-fit:contain;display:block;}
+  .plat-logo img{height:26px;width:auto;max-width:150px;object-fit:contain;display:block;}
   .plat-txt{display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.35;}
   .plat-nm{font-size:13.5px;font-weight:600;letter-spacing:.01em;}
   .plat-en{font-size:10.5px;color:var(--faint);letter-spacing:.04em;white-space:nowrap;
@@ -519,9 +519,14 @@ var CONFIG = {
   /* 天翼云云推官：新用户注册绑定入口（5 个产品共用） */
   ctyunLink:'https://www.ctyun.cn/h5/auth/register?partnerType=cust&partnerAccountId=57ff5b6ebcf44946ba1253bd388e8c3f',
 
-  /* 平台官方 logo：图片需含品牌名（横版），下载到 assets/ 后填相对路径，留空则用品牌色字标。
-     例：logos:{ ct:'assets/ct-logo.png' } */
-  logos:{ ct:'assets/ct-logo.png' }
+  /* 平台官方 logo：图片下载到 assets/ 后填相对路径，留空则用品牌色字标。
+     横版（已含品牌名）直接填字符串；纯图形的方形标识用 {src:'...', label:true} 以保留名称文字。 */
+  logos:{
+    ali:{ src:'assets/ali-logo.png', label:true },
+    tx:{ src:'assets/tx-logo.png', label:true },
+    qn:{ src:'assets/qn-logo.png', label:true },
+    ct:{ src:'assets/ct-logo.png' }
+  }
 };
 
 /* ===== 链接拼装：直达官方页面 + 追踪参数 ===== */
@@ -579,9 +584,16 @@ function platEntry(v){
       var v=order[i], m=PLAT_INFO[v];
       if(!m || !VENDORS[v]){ continue; }
       var logo = CONFIG.logos && CONFIG.logos[v];
+      if(typeof logo === 'string'){ logo = { src:logo }; }
       var left;
-      if(logo){
-        left = '<span class="plat-logo"><img src="'+esc(logo)+'" alt="'+esc(VENDORS[v].name)+'"></span>';
+      if(logo && logo.src){
+        left = '<span class="plat-logo"><img src="'+esc(logo.src)+'" alt="'+esc(VENDORS[v].name)+'"></span>';
+        if(logo.label){
+          left += '<span class="plat-txt">'+
+                    '<span class="plat-nm">'+esc(VENDORS[v].name)+'</span>'+
+                    '<span class="plat-en">'+esc(m.en)+'</span>'+
+                  '</span>';
+        }
       } else {
         left = '<span class="plat-ico" style="background:'+m.c+'">'+esc(m.t)+'</span>'+
                '<span class="plat-txt">'+
